@@ -1,21 +1,21 @@
 {
   "name": "learnjstsplaywright4x",
   "version": "1.0.0",
-  "description": "![Learn JavaScript, TypeScript & Playwright: chapter by chapter, built for testers](assets/images/banner.png)",
+  "description": "JavaScript, TypeScript, and Playwright lessons for software testers.",
   "maclin": "index.js",
   "scripts": {
     "test": "playwright test"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/PramodDutta/LearnJSTSPlaywright4x.git"
+    "url": "git+https://github.com/mahuuamukkeji/LearningJPlaywright4x.git"
   },
   "author": "PrrmmodDutta",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/PramodDutta/LearnJSTSPlaywright4x/issues"
+    "url": "https://github.com/mahuuamukkeji/LearningJPlaywright4x/issues"
   },
-  "homepage": "https://github.com/PramodDutta/LearnJSTSPlaywright4x#readme",
+  "homepage": "https://github.com/mahuuamukkeji/LearningJPlaywright4x#readme",
   "dependencies": {
     "prompt-sync": "^4.2.0"
   },

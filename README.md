@@ -8,6 +8,8 @@
 
 A hands-on learning repository for software testers, with chapter-based examples in JavaScript, TypeScript, and Playwright automation.
 
+Playwright test-runner examples are also included; see the [Playwright guide](PLAYWRIGHT_README.md).
+
 ---
 
 ## Table of Contents

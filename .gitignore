@@ -29,3 +29,10 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
