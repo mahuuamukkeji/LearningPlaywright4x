@@ -5,7 +5,7 @@ Hands-on Playwright examples in TypeScript, from opening a browser to checking l
 ## Setup
 
 ```bash
-git clone https://github.com/PramodDutta/LearningPlaywright4x.git
+git clone https://github.com/mahuuamukkeji/LearningPlaywright4x.git
 cd LearningPlaywright4x
 npm install
 npx playwright install
