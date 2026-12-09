@@ -1,6 +1,6 @@
 # Learning Playwright 4x
 
-Hands-on Playwright examples in TypeScript, built step by step while learning the framework. The lesson folders in [tests/](tests/) cover test basics, annotations, code generation, browser contexts, and navigation.
+Hands-on Playwright examples in TypeScript, from opening a browser to checking login and form errors with CSS, XPath, and accessible locators. Each test run produces a TTA HTML report and Allure results.
 
 ## Setup
 
@@ -29,9 +29,18 @@ LearningPlaywright4x/
 │   ├── 04_BCP_Browser_BrowserContext_Page/
 │   │   ├── 08_BCP_Example.spec.ts
 │   │   └── 09_TC_TTA_Cart_FullHD_iPhone.spec.ts
-│   └── 05_Locator_Commands/
-│       ├── 10_TC_Navigation.spec.ts
-│       └── 11_Project_VWO.spec.ts
+│   ├── 05_Locator_Commands/
+│   │   ├── 10_TC_Navigation.spec.ts
+│   │   ├── 11_Project_VWO.spec.ts
+│   │   ├── 12_Project2_VWO_Freetrial.spec.ts
+│   │   └── xpath_practice.png
+│   └── 06_Playwright_Locators/
+│       ├── 13_PW_Locators_Wingify.spec.ts
+│       ├── 14_PW_Locators_CURA.spec.ts
+│       └── 15_TTA_Cart.login.spec.ts
+├── util/
+│   ├── CustomReporter.ts             # Generates the TTA HTML report
+│   └── ai/                           # Failure analysis and run comparisons
 ├── docs/images/                      # Illustrations used in this guide
 ├── AGENTS.md                         # Codex test template shortcuts
 ├── playwright.config.ts              # Chromium test runner configuration
@@ -221,6 +230,38 @@ This lesson calls `page.goto()` with a 4.5-second timeout, `waitUntil: 'load'`, 
 npx playwright test tests/05_Locator_Commands/10_TC_Navigation.spec.ts
 ```
 
+### 11–15. Form and login locators
+
+| Lesson | What the example does |
+|---|---|
+| [11. Wingify login](tests/05_Locator_Commands/11_Project_VWO.spec.ts) | Uses CSS IDs to submit invalid credentials and print the sign-in error. |
+| [12. Wingify free trial](tests/05_Locator_Commands/12_Project2_VWO_Freetrial.spec.ts) | Enters an invalid email and uses XPath `contains()` to find and check the validation message. |
+| [13. Wingify textboxes](tests/06_Playwright_Locators/13_PW_Locators_Wingify.spec.ts) | Finds the email and password fields by role and accessible name, then fills them. |
+| [14. CURA appointment](tests/06_Playwright_Locators/14_PW_Locators_CURA.spec.ts) | Signs in using labeled fields and checks that the appointment heading appears. |
+| [15. TTA Cart locked-out user](tests/06_Playwright_Locators/15_TTA_Cart.login.spec.ts) | Finds the username by placeholder, submits the login form, and checks the exact text of the lockout alert. |
+
+For examples of XPath predicates, functions, and axes, see the [XPath cheat sheet](tests/05_Locator_Commands/xpath_practice.png).
+
+## Run the TTA Cart case and open its report
+
+From the repository root, run the locked-out login case in Chromium.
+
+```bash
+npx playwright test tests/06_Playwright_Locators/15_TTA_Cart.login.spec.ts --project=chromium
+```
+
+Open `tta-report/index.html` in a browser to see the latest run. On macOS, use the command below. Select the test name to inspect its logs, screenshot, and video. Earlier runs are listed in `tta-report/history.html`.
+
+```bash
+open tta-report/index.html
+```
+
+The same run writes Allure results to `allure-results/`. To view them with the bundled Allure CLI, run the following command with Java available on your path.
+
+```bash
+npx allure serve allure-results
+```
+
 ## Create a Test with Codex
 
 The project instructions in [AGENTS.md](AGENTS.md) define two chat shortcuts. In Codex, enter either command with your desired test title:
@@ -244,7 +285,7 @@ The destination is the file you specify, then the active test file if available.
 
 ## Test Runner vs Library Mode
 
-| | `@playwright/test` (01, 04-07, 09-11) | `playwright` library (02, 03, 08) |
+| | `@playwright/test` (01, 04–07, 09–15) | `playwright` library (02, 03, 08) |
 |---|---|---|
 | File naming | `*.spec.ts` | any `.ts` |
 | Browser / context / page | created for you (fixtures) | you create and close them |
@@ -260,8 +301,8 @@ From [playwright.config.ts](playwright.config.ts):
 - `fullyParallel: true`: tests run in parallel.
 - `forbidOnly: !!process.env.CI`: CI rejects accidental `test.only()` calls.
 - `retries`: 2 on CI, 0 locally.
-- `reporter: 'html'`: open the report with `npx playwright show-report`.
-- `trace: 'on-first-retry'`: records a trace when a test is retried.
+- Normal runs use Allure and the TTA HTML reporter. Discovery with `--list` prints test names to the terminal.
+- Playwright captures screenshots and video for each test using the page fixture. It collects a trace on the first retry.
 - `projects`: Chromium enabled (Firefox, WebKit, mobile configs are commented out).
 
 ## Useful Commands
@@ -273,12 +314,11 @@ CI=1 npx playwright test --list       # check discovery and reject focused tests
 npx playwright test --headed         # run with a visible browser
 npx playwright test --ui             # interactive UI mode
 npx playwright test --debug          # step through with the inspector
-npx playwright show-report           # open the HTML report
 npx playwright codegen https://sdet.live   # record actions into code
 ```
 
 ## CI
 
-[.github/workflows/playwright.yml](.github/workflows/playwright.yml) runs the suite on every push and pull request to `main` / `master`. It installs dependencies and Playwright browsers, runs `npx playwright test`, and uploads the HTML report as a build artifact.
+GitHub Actions runs the suite on pushes and pull requests to `main` or `master`. Download the `playwright-report` artifact from the workflow run, extract it, and open `index.html` to inspect the TTA report. [View the workflow.](.github/workflows/playwright.yml)
 
-The browser examples visit public practice sites and require internet access. The annotation lessons include intentional skips and an expected failure, so those outcomes are part of the examples.
+The browser examples visit public practice sites and require internet access. The annotation lesson deliberately fails the assertion in `cart total is wrong, BUG-451` to demonstrate `test.fail()`. The TTA report counts the failed assertion in its **Failed** total. Playwright accepts that outcome because the test is marked as an expected failure.

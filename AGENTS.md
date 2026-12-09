@@ -15,3 +15,7 @@ The title is optional and defaults to `Verify the page loaded`. An explicit dest
 ## Testing
 
 Run `npx playwright test` to execute the spec files under `tests/`. Use `CI=1 npx playwright test --list` to verify discovery and reject focused tests without opening browsers. Leave `test.only` examples commented out so CI can run the full suite.
+
+## Commits and pushes
+
+When the user asks for a commit, commit on `main` and push only to `origin/main`.
