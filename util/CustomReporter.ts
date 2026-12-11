@@ -1249,7 +1249,7 @@ class CustomTTAReporter implements Reporter {
                             <div class="step-meta">
                                 <span class="step-meta-item">⏱️ Started: ${step.startTime || 'N/A'}</span>
                                 <span class="step-meta-item">⏳ Duration: ${this.formatDuration(step.duration)}</span>
-                                <span class="step-meta-item">🎬 Video: ${this.formatVideoTime(step.videoStartTime || 0)} - ${this.formatVideoTime(step.videoEndTime || 0)}</span>
+                                ${test.video ? `<span class="step-meta-item">🎬 Video: ${this.formatVideoTime(step.videoStartTime || 0)} - ${this.formatVideoTime(step.videoEndTime || 0)}</span>` : ''}
                             </div>`;
 
                 if (step.consoleLogs && step.consoleLogs.length > 0) {
