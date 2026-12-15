@@ -78,7 +78,7 @@ export interface SuiteStats {
     flaky: number;
 }
 
-class CustomTTAReporter implements Reporter {
+class CustomReikiReporter implements Reporter {
     private testResults: TestData[] = [];
     private fileGroups: Map<string, FileGroup> = new Map();
     private suiteStats: SuiteStats = { total: 0, passed: 0, failed: 0, skipped: 0, flaky: 0 };
@@ -88,7 +88,7 @@ class CustomTTAReporter implements Reporter {
     private reportMeta?: { browser?: string; workers?: number };
     private startTime: Date = new Date();
     private endTime: Date = new Date();
-    private outputFile: string = 'tta-report/index.html';
+    private outputFile: string = 'Reiki-report/index.html';
     private runId: string = '';
     private testStepsMap: Map<string, StepData[]> = new Map();
     private testStartTimeMap: Map<string, number> = new Map();
@@ -109,13 +109,13 @@ class CustomTTAReporter implements Reporter {
     onBegin(config: FullConfig, suite: Suite): void {
         const now = new Date();
         this.runId = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
-        this.outputFile = `tta-report/report_${this.runId}.html`;
+        this.outputFile = `Reiki-report/report_${this.runId}.html`;
         this.config = config;
         this.startTime = new Date();
         const totalTests = suite.allTests().length;
 
         console.log('\n╔════════════════════════════════════════════════════════════════╗');
-        console.log('║        🎭 TTA PLAYWRIGHT AUTOMATION - REAL-TIME REPORT         ║');
+        console.log('║        🎭 Reiki PLAYWRIGHT AUTOMATION - REAL-TIME REPORT         ║');
         console.log('╠════════════════════════════════════════════════════════════════╣');
         console.log(`║  📅 Started: ${this.startTime.toLocaleString().padEnd(47)}║`);
         console.log(`║  📊 Total Tests: ${String(totalTests).padEnd(44)}║`);
@@ -473,7 +473,7 @@ class CustomTTAReporter implements Reporter {
         await this.runRcaAnalysis();
         await this.runFlakyAnalysis();
 
-        console.log('\n📊 Generating TTA HTML Report...');
+        console.log('\n📊 Generating Reiki HTML Report...');
         await this.generateReport();
         console.log(`✅ Report generated: ${this.outputFile}`);
     }
@@ -495,7 +495,7 @@ class CustomTTAReporter implements Reporter {
         meta?: { browser?: string; workers?: number };
     }): Promise<string> {
         this.runId = input.runId;
-        this.outputFile = `tta-report/report_${input.runId}.html`;
+        this.outputFile = `Reiki-report/report_${input.runId}.html`;
         this.startTime = input.startTime;
         this.endTime = input.endTime;
         this.testResults = input.tests;
@@ -766,7 +766,7 @@ class CustomTTAReporter implements Reporter {
         const indexPath = path.join(reportDir, 'index.html');
         const latestRedirect = `<!DOCTYPE html>
 <html><head><meta http-equiv="refresh" content="0;url=${path.basename(this.outputFile)}">
-<title>TTA Report - Latest</title></head>
+<title>Reiki Report - Latest</title></head>
 <body><p>Redirecting to <a href="${path.basename(this.outputFile)}">latest report</a>...</p></body></html>`;
         fs.writeFileSync(indexPath, latestRedirect);
 
@@ -783,7 +783,7 @@ class CustomTTAReporter implements Reporter {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>TTA Report History</title>
+    <title>Reiki Report History</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; padding: 20px; }
         .header { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 20px; text-align: center; margin-bottom: 20px; border-radius: 8px; }
@@ -797,7 +797,7 @@ class CustomTTAReporter implements Reporter {
     </style>
 </head>
 <body>
-    <div class="header"><h1>📊 TTA Report History</h1><p>The Testing Academy - Playwright Framework</p></div>
+    <div class="header"><h1>📊 Reiki Report History</h1><p>The Testing Academy - Playwright Framework</p></div>
     <div class="report-list">
         ${files.map((f, i) => {
             const match = f.match(/report_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})\.html/);
@@ -823,14 +823,14 @@ class CustomTTAReporter implements Reporter {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TTA Automation Report</title>
+    <title>Reiki Automation Report</title>
     <style>
         ${this.getStyles()}
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>🎭 TTA Automation Report</h1>
+        <h1>🎭 Reiki Automation Report</h1>
         <p class="header-subtitle">The Testing Academy - Playwright Framework</p>
     </div>
 
@@ -863,7 +863,7 @@ class CustomTTAReporter implements Reporter {
     </div>
 
     <footer class="report-footer">
-        <p>Built with ❤️ by <a href="https://thetestingacademy.com" target="_blank">Pramod Dutta</a> | <a href="https://thetestingacademy.com" target="_blank">The Testing Academy</a></p>
+        <p>Built with ❤️ by <a href="https://thetestingacademy.com" target="_blank">Mahuua Mukkerji</a> | <a href="https://thetestingacademy.com" target="_blank">The Testing Academy</a></p>
     </footer>
 
     <script>
@@ -1134,7 +1134,7 @@ class CustomTTAReporter implements Reporter {
             const testGroup = test.tags.find(t => t.includes('P0') || t.includes('P1') || t.includes('P2')) ||
                 test.describePath[0] || 'E2E';
 
-            const author = process.env.TEST_AUTHOR || 'TTA-QA';
+            const author = process.env.TEST_AUTHOR || 'Reiki-QA';
 
             const testStartTime = new Date(this.startTime.getTime());
             const testEndTime = new Date(testStartTime.getTime() + test.duration);
@@ -2336,4 +2336,4 @@ class CustomTTAReporter implements Reporter {
     }
 }
 
-export default CustomTTAReporter;
+export default CustomReikiReporter;
