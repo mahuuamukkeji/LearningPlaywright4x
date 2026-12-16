@@ -1,6 +1,8 @@
 # Learning Playwright 4x
 
-Learn Playwright with TypeScript by testing live sites in Chromium. Start with a page title, then practice finding form fields, [reusing a Wingify login](#16-reuse-a-wingify-login), [capturing step screenshots](#17-capture-a-screenshot-after-each-step), and [filtering links and table rows](#practice-filtering-links-and-table-rows).
+Learn Playwright with TypeScript by testing live sites in Chromium. Start with a page title, then work through login forms, paginated tables, and searchable dropdowns.
+
+[Saved logins](#16-reuse-a-wingify-login) · [Step screenshots](#17-capture-a-screenshot-after-each-step) · [Link filters](#chapter-9-find-and-filter-multiple-elements) · [Web tables](#chapter-10-read-a-web-table) · [Dropdowns](#chapter-11-select-dropdown-options) · [Codex shortcuts](#create-a-test-with-codex)
 
 ## Setup
 
@@ -14,10 +16,12 @@ npx playwright install chromium
 npx playwright test tests/01_Playwright_Basic/01_example.spec.ts
 ```
 
-Open `tta-report/index.html` to see the result. If you don't have a Wingify account, use this command to skip the three tests that need a saved login.
+Chromium opens with a 1920 × 1080 viewport by default. When a lesson calls `page.pause()`, choose **Resume** in the Playwright Inspector to continue. After the run, open `tta-report/index.html` to see the results.
+
+If you don't have a Wingify account, use this command to skip the three tests that need a saved login.
 
 ```bash
-npx playwright test --grep-invert '07_Session_Storage'
+npx playwright test --grep-invert '07_Session_Storage' --workers=1
 ```
 
 ## Project Structure
@@ -57,9 +61,17 @@ LearningPlaywright4x/
 │   │   ├── 18_ME.spec.ts
 │   │   ├── 19_ME_Footer.spec.ts
 │   │   └── 20_ME_Filter.spec.ts
-│   └── 10_Webtables/
-│       ├── 21_WT.spec.ts
-│       └── 22_WT_PW_Filter.spec.ts
+│   ├── 10_Webtables/
+│   │   ├── 21_WT.spec.ts
+│   │   ├── 22_WT_PW_Filter.spec.ts
+│   │   ├── 23_WT.spec.ts
+│   │   ├── 24_WT_Checkbox.spec.ts
+│   │   ├── 25_WT_Pagination.spec.ts
+│   │   └── 26_WT_Pagination.spec.ts
+│   └── 11_Web_Select_DropDown/
+│       ├── 27_DropDown.spec.ts
+│       ├── 28_L1_DropDown.spec.ts
+│       └── 28_L2_DropDown.spec.ts
 ├── util/
 │   ├── CustomReporter.ts             # Generates the TTA HTML report
 │   └── ai/                           # Failure analysis and run comparisons
@@ -312,7 +324,7 @@ The same run writes Allure results to `allure-results/`. To view them with the b
 npx allure serve allure-results
 ```
 
-## Practice filtering links and table rows
+## Practice with links, tables, and dropdowns
 
 ### Chapter 9. Find and filter multiple elements
 
@@ -330,13 +342,26 @@ If you see `Promise { <pending> }` in the console, add `await` before reading th
 
 ### Chapter 10. Read a web table
 
-Both examples find Helen Bennett's country in the customer table. [Lesson 21](tests/10_Webtables/21_WT.spec.ts) builds an XPath for each cell and uses `following-sibling::td` to read the country beside the name. [Lesson 22](tests/10_Webtables/22_WT_PW_Filter.spec.ts) filters the rows by name and checks that the third cell contains `UK`. The row can move without breaking the assertion.
+| Lesson | How the test finds the data |
+|---|---|
+| [21. XPath](tests/10_Webtables/21_WT.spec.ts) | Build an XPath for each cell. When a cell contains **Helen Bennett**, read the country beside it with `following-sibling::td`. |
+| [22. Row filter](tests/10_Webtables/22_WT_PW_Filter.spec.ts) | Filter the same table by **Helen Bennett** and check that the third cell in the matching row contains `UK`. |
+| [23. Read every row](tests/10_Webtables/23_WT.spec.ts) | Loop through the sample table and use `allInnerTexts()` to print each row's data cells. |
+| [24. Row checkbox](tests/10_Webtables/24_WT_Checkbox.spec.ts) | Find the row containing `Rohan.Mehta` before clicking its checkbox. This keeps the click tied to the name even if the row moves. |
+
+#### Find a row across pages
+
+![The test clicks Next on page 1 and finds Luca Greco's row on page 2, where the country is Italy.](docs/images/table-pagination.webp)
+
+[Lesson 25](tests/10_Webtables/25_WT_Pagination.spec.ts) looks for **Luca Greco** on the current page. If the row is missing, the test clicks **Next** and searches again. If **Next** is disabled, the test stops with a `Row not found!` error.
+
+[Lesson 26](tests/10_Webtables/26_WT_Pagination.spec.ts) moves that loop into `findRowByName(page, name)`. Both tests currently pass `'Luca Greco'` and read the email and country from the matching row. Look for `luca@tta.dev Italy` in the output.
 
 ```bash
-npx playwright test tests/10_Webtables/
+npx playwright test tests/10_Webtables/ --workers=1
 ```
 
-### Try both filters in one file
+#### Try both filters in one file
 
 Save these examples as `tests/filter.spec.ts` and run `npx playwright test tests/filter.spec.ts`.
 
@@ -356,30 +381,52 @@ test('check the country for Helen Bennett', async ({ page }) => {
 });
 ```
 
-## Create a Test with Codex
+### Chapter 11. Select dropdown options
 
-The project instructions in [AGENTS.md](AGENTS.md) define two chat shortcuts. In Codex, enter either command with your desired test title:
+![A native dropdown highlights Option 2. Custom controls show Pytest and JUnit as selected tags and a search for del that returns Delhi.](docs/images/dropdown-controls.webp)
 
-```text
-create "verify the page loaded"
-create-pw "verify the page loaded"
+Check the element in the Inspector first. For a native HTML `<select>`, use `selectOption()`. For a custom menu, open the control and click a visible option.
+
+| Lesson | What to try |
+|---|---|
+| [27. Native select](tests/11_Web_Select_DropDown/27_DropDown.spec.ts) | Select **Option 2** with `page.selectOption('#dropdown', 'Option 2')`. |
+| [28 L1. Custom menus](tests/11_Web_Select_DropDown/28_L1_DropDown.spec.ts) | Open the language menu and choose **JavaScript** by role. Open the experience menu and choose **Mid-level (4-6 years)** by exact text. |
+| [28 L2. Search and multiple selections](tests/11_Web_Select_DropDown/28_L2_DropDown.spec.ts) | Pick **Cypress**, select **Pytest** and **JUnit** together, and add the `api-testing` and `security` tags. Type `del` in the city field and select **Delhi** when it appears. |
+
+Run one test at a time so you can inspect each selection before choosing **Resume**.
+
+```bash
+npx playwright test tests/11_Web_Select_DropDown/ --workers=1
 ```
 
-Both insert this template with the title you provide:
+## Create a Test with Codex
+
+![The Codex command create-pw "Cart login" creates tests/cart-login.spec.ts when no destination or active test file is available.](docs/images/codex-test-shortcut.webp)
+
+The project instructions in [AGENTS.md](AGENTS.md) define two chat shortcuts. Enter either command in Codex with your desired test title.
+
+```text
+create "Cart login"
+create-pw "Cart login"
+```
+
+Both commands insert the same empty test.
 
 ```ts
 import { test, expect } from '@playwright/test';
 
-test('verify the page loaded', async ({ page }) => {
+test('Cart login', async ({ page }) => {
 
 });
 ```
 
-The destination is the file you specify, then the active test file if available. Otherwise, Codex creates `tests/verify-the-page-loaded.spec.ts`, deriving the filename from your title. Without a title, the test defaults to `Verify the page loaded`. Existing tests are preserved, and the test body stays empty for you to fill in. These are Codex chat commands.
+Codex uses the file you specify or the active test file if one is open. Otherwise, it derives the filename from the title and creates `tests/cart-login.spec.ts`. Existing tests stay in place. If you omit the title, the default is `Verify the page loaded`.
+
+To illustrate another lesson in the same style, start with the [Codex image prompts](docs/images/prompts.md) for pagination, dropdowns, and test creation.
 
 ## Test Runner vs Library Mode
 
-| | `@playwright/test` (01, 04–07, 09–22) | `playwright` library (02, 03, 08 and the lesson 16 setup script) |
+| | `@playwright/test` (01, 04–07, 09–28) | `playwright` library (02, 03, 08 and the lesson 16 setup script) |
 |---|---|---|
 | File naming | `*.spec.ts` | any `.ts` |
 | Browser / context / page | created for you (fixtures) | you create and close them |
@@ -397,7 +444,7 @@ From [playwright.config.ts](playwright.config.ts):
 - `retries`: 2 on CI, 0 locally.
 - Normal runs use Allure and the TTA HTML reporter. Discovery with `--list` prints test names to the terminal.
 - By default, Playwright captures screenshots and video for tests using the page fixture and collects a trace on the first retry. Lessons 16 and 17 override these settings with `test.use()`.
-- `projects`: Chromium enabled (Firefox, WebKit, mobile configs are commented out).
+- The Chromium project uses `headless: false` and a 1920 × 1080 viewport. Lesson 09 creates its own desktop and mobile contexts.
 
 ## Useful Commands
 
@@ -405,7 +452,7 @@ From [playwright.config.ts](playwright.config.ts):
 npx playwright test                  # run all specs after the lesson 16 setup
 npx playwright test --list           # list discovered tests
 CI=1 npx playwright test --list       # check discovery and reject focused tests
-npx playwright test --headed         # run with a visible browser
+npx playwright test --workers=1      # inspect one test at a time
 npx playwright test --ui             # interactive UI mode
 npx playwright test --debug          # step through with the inspector
 npx playwright codegen https://sdet.live   # record actions into code
@@ -415,6 +462,6 @@ npx playwright codegen https://sdet.live   # record actions into code
 
 GitHub Actions runs the suite on pushes and pull requests to `main` or `master`. Download the `playwright-report` artifact from the workflow run, extract it, and open `index.html` to inspect the TTA report. [View the workflow.](.github/workflows/playwright.yml)
 
-The workflow runs the full suite without generating `user-session.json`. On a fresh checkout, the three lesson 16 tests fail when they try to load that file.
+The Ubuntu workflow runs the full suite. The current configuration opens a visible browser, so an unattended runner needs a display or a headless configuration. The workflow also leaves out the Wingify setup. On a fresh checkout, the three lesson 16 tests cannot load `user-session.json`.
 
 The annotation lesson deliberately fails the assertion in `cart total is wrong, BUG-451` to demonstrate `test.fail()`. The TTA report counts the failed assertion in its **Failed** total. Playwright accepts that outcome because the test is marked as an expected failure.
