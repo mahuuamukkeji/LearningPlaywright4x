@@ -1,6 +1,6 @@
 # Learning Playwright 4x
 
-Learn Playwright with TypeScript by testing live sites in Chromium. Start with a page title, then work through login forms, tables, dropdowns, nested frames, popups, and JavaScript dialogs.
+A hands-on Playwright and TypeScript learning project with runnable end-to-end tests, progressing from browser basics and locators to forms, tables, dropdowns, frames, windows, and JavaScript dialogs.
 
 [Saved logins](#16-reuse-a-wingify-login) · [Step screenshots](#17-capture-a-screenshot-after-each-step) · [Link filters](#chapter-9-find-and-filter-multiple-elements) · [Web tables](#chapter-10-read-a-web-table) · [Dropdowns](#chapter-11-select-dropdown-options) · [Frames and windows](#chapter-12-work-with-frames-and-windows) · [JavaScript dialogs](#chapter-13-handle-javascript-dialogs) · [Codex shortcuts](#create-a-test-with-codex)
 
