@@ -1,8 +1,8 @@
 # Learning Playwright 4x
 
-Learn Playwright with TypeScript by testing live sites in Chromium. Start with a page title, then work through login forms, paginated tables, and searchable dropdowns.
+Learn Playwright with TypeScript by testing live sites in Chromium. Start with a page title, then work through login forms, tables, dropdowns, nested frames, popups, and JavaScript dialogs.
 
-[Saved logins](#16-reuse-a-wingify-login) · [Step screenshots](#17-capture-a-screenshot-after-each-step) · [Link filters](#chapter-9-find-and-filter-multiple-elements) · [Web tables](#chapter-10-read-a-web-table) · [Dropdowns](#chapter-11-select-dropdown-options) · [Codex shortcuts](#create-a-test-with-codex)
+[Saved logins](#16-reuse-a-wingify-login) · [Step screenshots](#17-capture-a-screenshot-after-each-step) · [Link filters](#chapter-9-find-and-filter-multiple-elements) · [Web tables](#chapter-10-read-a-web-table) · [Dropdowns](#chapter-11-select-dropdown-options) · [Frames and windows](#chapter-12-work-with-frames-and-windows) · [JavaScript dialogs](#chapter-13-handle-javascript-dialogs) · [Codex shortcuts](#create-a-test-with-codex)
 
 ## Setup
 
@@ -68,10 +68,19 @@ LearningPlaywright4x/
 │   │   ├── 24_WT_Checkbox.spec.ts
 │   │   ├── 25_WT_Pagination.spec.ts
 │   │   └── 26_WT_Pagination.spec.ts
-│   └── 11_Web_Select_DropDown/
-│       ├── 27_DropDown.spec.ts
-│       ├── 28_L1_DropDown.spec.ts
-│       └── 28_L2_DropDown.spec.ts
+│   ├── 11_Web_Select_DropDown/
+│   │   ├── 27_DropDown.spec.ts
+│   │   ├── 28_L1_DropDown.spec.ts
+│   │   └── 28_L2_DropDown.spec.ts
+│   ├── 12_iframe_Windows/
+│   │   ├── 29_Iframe.spec.ts
+│   │   ├── 30_FrameSet.spec.ts
+│   │   ├── 31_Nested_Iframe.spec.ts
+│   │   └── 32_Windows.spec.ts
+│   └── 13_JS_Alerts/
+│       ├── 33_Simple_AlertJS.Alerts.spec.ts
+│       ├── 34_Confirmation_AlertJS.Alerts.spec.ts
+│       └── 35_Prompt.AlertJS.spec.ts
 ├── util/
 │   ├── CustomReporter.ts             # Generates the TTA HTML report
 │   └── ai/                           # Failure analysis and run comparisons
@@ -399,6 +408,69 @@ Run one test at a time so you can inspect each selection before choosing **Resum
 npx playwright test tests/11_Web_Select_DropDown/ --workers=1
 ```
 
+## Practice with frames, windows, and dialogs
+
+### Chapter 12. Work with frames and windows
+
+![A vehicle form sits inside #frame-one. In the nested example, #pact1 contains #pact2, which contains #pact3 and the Playwright field.](docs/images/nested-frames.webp)
+
+An iframe embeds another document in the current page. Start with `page.frameLocator()` and look up fields inside that frame.
+
+- [29. Vehicle registration](tests/12_iframe_Windows/29_Iframe.spec.ts) fills the form in `#frame-one` and prints the submitted details. Check the console for `Hyundai i10`, then choose **Resume** in the Inspector.
+- [30. Named frames](tests/12_iframe_Windows/30_FrameSet.spec.ts) lists the `side`, `main`, and `footer` frames. It reads the heading in `main` and clicks the registration link in `side`.
+- [31. Nested iframes](tests/12_iframe_Windows/31_Nested_Iframe.spec.ts) fills one field at each of three levels. SelectorsHub uses the ID `pact1` twice. The `:visible` filter selects the displayed frame so Playwright can enter it without a strict mode violation.
+
+```ts
+const frame1 = page.frameLocator('iframe#pact1:visible');
+const frame2 = frame1.frameLocator('#pact2');
+const frame3 = frame2.frameLocator('#pact3');
+await frame3.locator('#glaf').fill('Playwright');
+```
+
+To read the hidden copy’s heading, use `:not(:visible)` on the iframe and read the text directly from the DOM.
+
+```ts
+const hiddenFrame = page.frameLocator('iframe#pact1:not(:visible)');
+console.log(await hiddenFrame.locator('h3').textContent()); // Dare for you
+```
+
+#### Open a popup and return to the parent
+
+![Click Here on the parent page opens a popup with the heading New Window.](docs/images/popup-window.webp)
+
+[Lesson 32](tests/12_iframe_Windows/32_Windows.spec.ts) starts listening for the popup **before** clicking the link. This catches the new page even if it opens immediately. The original `page` stays available after the popup closes.
+
+```ts
+const popupPromise = page.waitForEvent('popup');
+await page.getByText('Click Here').click();
+const popup = await popupPromise;
+await expect(popup.locator('h3')).toHaveText('New Window');
+await popup.close();
+await expect(page.locator('h3')).toHaveText('Opening a new window');
+```
+
+```bash
+npx playwright test tests/12_iframe_Windows/ --workers=1
+```
+
+### Chapter 13. Handle JavaScript dialogs
+
+![An alert offers OK, a confirmation offers Cancel and OK, and a prompt also has a text field filled with Pramod.](docs/images/javascript-dialogs.webp)
+
+Register `page.once('dialog', ...)` before the click. The handler runs for the next dialog and must accept or dismiss it so the click can finish.
+
+| Lesson | How the handler responds | Expected text in `#result` |
+|---|---|---|
+| [33. Alert](tests/13_JS_Alerts/33_Simple_AlertJS.Alerts.spec.ts) | `await dialog.accept()` | `You successfully clicked an alert` |
+| [34. Confirmation](tests/13_JS_Alerts/34_Confirmation_AlertJS.Alerts.spec.ts) | `await dialog.accept()` | `You clicked: Ok` |
+| [35. Prompt](tests/13_JS_Alerts/35_Prompt.AlertJS.spec.ts) | `await dialog.accept('Pramod')` | `You entered: Pramod` |
+
+Try the other branch in lesson 34. Switch the handler to `await dialog.dismiss()` and the assertion to `You clicked: Cancel`.
+
+```bash
+npx playwright test tests/13_JS_Alerts/
+```
+
 ## Create a Test with Codex
 
 ![The Codex command create-pw "Cart login" creates tests/cart-login.spec.ts when no destination or active test file is available.](docs/images/codex-test-shortcut.webp)
@@ -422,11 +494,11 @@ test('Cart login', async ({ page }) => {
 
 Codex uses the file you specify or the active test file if one is open. Otherwise, it derives the filename from the title and creates `tests/cart-login.spec.ts`. Existing tests stay in place. If you omit the title, the default is `Verify the page loaded`.
 
-To illustrate another lesson in the same style, start with the [Codex image prompts](docs/images/prompts.md) for pagination, dropdowns, and test creation.
+To illustrate another lesson in the same style, start with the [Codex image prompts](docs/images/prompts.md).
 
 ## Test Runner vs Library Mode
 
-| | `@playwright/test` (01, 04–07, 09–28) | `playwright` library (02, 03, 08 and the lesson 16 setup script) |
+| | `@playwright/test` (01, 04–07, 09–35) | `playwright` library (02, 03, 08 and the lesson 16 setup script) |
 |---|---|---|
 | File naming | `*.spec.ts` | any `.ts` |
 | Browser / context / page | created for you (fixtures) | you create and close them |
