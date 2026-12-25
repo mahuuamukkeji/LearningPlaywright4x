@@ -1,8 +1,18 @@
 # Learning Playwright 4x
 
-A hands-on Playwright and TypeScript learning project with runnable end-to-end tests, progressing from browser basics and locators to forms, tables, dropdowns, frames, windows, and JavaScript dialogs.
+Learn Playwright with TypeScript by running examples from [The Testing Academy](https://thetestingacademy.com/) in Chromium. This hands-on project includes runnable end-to-end tests, progressing from browser basics and locators to forms, tables, dropdowns, frames, windows, and JavaScript dialogs. Start with the [first test](#setup) or jump to a topic below. For a quick review, read the highlighted takeaway at the bottom of each note.
 
-[Saved logins](#16-reuse-a-wingify-login) · [Step screenshots](#17-capture-a-screenshot-after-each-step) · [Link filters](#chapter-9-find-and-filter-multiple-elements) · [Web tables](#chapter-10-read-a-web-table) · [Dropdowns](#chapter-11-select-dropdown-options) · [Frames and windows](#chapter-12-work-with-frames-and-windows) · [JavaScript dialogs](#chapter-13-handle-javascript-dialogs) · [Codex shortcuts](#create-a-test-with-codex)
+## Handwritten notes
+
+| Topic | Jump to a lesson |
+|---|---|
+| Browser basics | [Browsers, contexts and pages](#how-browsers-contexts-and-pages-fit-together) · [Codegen](#05-generate-a-cart-login-test) · [Desktop and mobile viewports](#08-09-browser-context-and-page-settings) |
+| Finding elements | [XPath](#xpath-for-web-tests) · [Table pagination](#find-a-row-across-pages) · [Dropdowns](#chapter-11-select-dropdown-options) |
+| Frames and windows | [Frames](#chapter-12-work-with-frames-and-windows) · [Popups](#open-a-popup-and-return-to-the-parent) · [JavaScript dialogs](#chapter-13-handle-javascript-dialogs) |
+| Interactive components | [SVG controls](#chapter-14-test-svg-controls-and-maps) · [SVG maps and optional chaining](#select-a-state-by-its-svg-path) · [Shadow DOM](#chapter-15-work-with-the-shadow-dom) |
+| Test setup | [Create a test with Codex](#create-a-test-with-codex) |
+
+More practice with [saved logins](#16-reuse-a-wingify-login), [step screenshots](#17-capture-a-screenshot-after-each-step), [link filters](#chapter-9-find-and-filter-multiple-elements) and [web tables](#chapter-10-read-a-web-table).
 
 ## Setup
 
@@ -25,6 +35,9 @@ npx playwright test --grep-invert '07_Session_Storage' --workers=1
 ```
 
 ## Project Structure
+
+<details>
+<summary>Find a lesson by folder or filename</summary>
 
 ```
 LearningPlaywright4x/
@@ -77,14 +90,22 @@ LearningPlaywright4x/
 │   │   ├── 30_FrameSet.spec.ts
 │   │   ├── 31_Nested_Iframe.spec.ts
 │   │   └── 32_Windows.spec.ts
-│   └── 13_JS_Alerts/
-│       ├── 33_Simple_AlertJS.Alerts.spec.ts
-│       ├── 34_Confirmation_AlertJS.Alerts.spec.ts
-│       └── 35_Prompt.AlertJS.spec.ts
+│   ├── 13_JS_Alerts/
+│   │   ├── 33_Simple_AlertJS.Alerts.spec.ts
+│   │   ├── 34_Confirmation_AlertJS.Alerts.spec.ts
+│   │   └── 35_Prompt.AlertJS.spec.ts
+│   ├── 14_SVG/
+│   │   ├── 36_SVG_Basic.spec.ts
+│   │   ├── 37_SVG_Advance.spec.ts
+│   │   ├── 38_SVG_Advance.spec.ts
+│   │   ├── 39_SVG_Map_Advance.spec.ts
+│   │   └── 40_SVG_Optimized_Map_Advance.spec.ts
+│   └── 15_Shadowm_DOM/
+│       └── 41_Shadow_DOM.spec.ts
 ├── util/
 │   ├── CustomReporter.ts             # Generates the TTA HTML report
 │   └── ai/                           # Failure analysis and run comparisons
-├── docs/images/                      # Illustrations used in this guide
+├── docs/images/                      # Handwritten notes and image prompts
 ├── .env-sample                       # Wingify login settings for lesson 16
 ├── AGENTS.md                         # Codex test template shortcuts
 ├── playwright.config.ts              # Chromium test runner configuration
@@ -92,9 +113,11 @@ LearningPlaywright4x/
 └── package.json
 ```
 
+</details>
+
 ## How browsers, contexts, and pages fit together
 
-![One Chromium browser contains an admin context and a viewer context, each with its own page and cookie jar.](docs/images/browser-contexts.webp)
+![One browser runs separate admin and viewer contexts. Tabs in the same context share cookies.](docs/images/browser-contexts.webp)
 
 Lesson 02 launches Chromium once and opens the same login URL twice. Each call to `browser.newContext()` creates an isolated session. If the admin signs in, their login cookie stays in the admin context. A second tab opened with `adminContext.newPage()` shares that session, while the viewer’s tab keeps its own. [See the two-user example.](tests/01_Playwright_Basic/02_multiple_context.ts)
 
@@ -227,9 +250,16 @@ npx playwright test tests/01_Playwright_Basic/04_tta-verify.spec.ts
 
 File: [05_TTA_Cart_Codegen.spec.ts](tests/03_Playwright_Codegen/05_TTA_Cart_Codegen.spec.ts)
 
-![Codegen records a login attempt. On replay, the test checks the invalid-credentials message.](docs/images/codegen-login.webp)
+![Codegen records the login steps. The test passes when the rejected login produces the expected error.](docs/images/codegen-login.webp)
 
-Codegen turns your interactions with the cart into Playwright actions. In this test, `fill()` enters the credentials and `click()` submits the form. The green check shows why a rejected login can pass the test. The `toContainText()` assertion retries until the error element contains the expected message or the assertion times out.
+Codegen records the actions you take in TTA Cart. In lesson 05, `fill()` enters the credentials and `click()` submits the form. The test expects the cart to reject this login. It uses `toContainText()` to check the error message, retrying until the text matches or the assertion times out.
+
+```ts
+const error = page.locator('[data-test="error"]');
+await expect(error).toContainText('do not match');
+```
+
+The example above checks a short phrase. The lesson file checks the full message.
 
 ```bash
 npx playwright codegen https://app.thetestingacademy.com/playwright/ttacart/
@@ -254,7 +284,7 @@ npx playwright test tests/02_Test_Annotations/
 
 Files: [08_BCP_Example.spec.ts](tests/04_BCP_Browser_BrowserContext_Page/08_BCP_Example.spec.ts) and [09_TC_TTA_Cart_FullHD_iPhone.spec.ts](tests/04_BCP_Browser_BrowserContext_Page/09_TC_TTA_Cart_FullHD_iPhone.spec.ts).
 
-![The same login form in a 1920 × 1080 desktop viewport and a 375 × 667 mobile viewport.](docs/images/viewport-emulation.webp)
+![Set the context options before opening a page. Compare a 1920 × 1080 desktop with a 375 × 667 touch viewport in Chromium.](docs/images/viewport-emulation.webp)
 
 The two tests in lesson 09 both call `page.goto()` with the VWO login URL. The desktop test sets a 1920 × 1080 viewport, French locale, and Paris timezone and geolocation. The mobile test sets a 375 × 667 viewport, enables touch, and supplies an iPhone user agent. Both run in Chromium and set these options on `browser.newContext()` before opening the page.
 
@@ -284,7 +314,19 @@ npx playwright test tests/05_Locator_Commands/10_TC_Navigation.spec.ts
 | [14. CURA appointment](tests/06_Playwright_Locators/14_PW_Locators_CURA.spec.ts) | Signs in using labeled fields and checks that the appointment heading appears. |
 | [15. TTA Cart locked-out user](tests/06_Playwright_Locators/15_TTA_Cart.login.spec.ts) | Finds the username by placeholder, submits the login form, and checks the exact text of the lockout alert. |
 
-For examples of XPath predicates, functions, and axes, see the [XPath cheat sheet](tests/05_Locator_Commands/xpath_practice.png).
+#### XPath for web tests
+
+![XPath predicates narrow the search. The following-sibling axis moves from the cell containing Helen Bennett to UK in the same row.](tests/05_Locator_Commands/xpath_practice.png)
+
+In [lesson 12](tests/05_Locator_Commands/12_Project2_VWO_Freetrial.spec.ts), `contains()` checks a class name. In [lesson 21](tests/10_Webtables/21_WT.spec.ts), you can use the same function to find a name in a table. Try these XPath expressions on the customer table.
+
+| XPath | What it selects |
+|---|---|
+| `//table[@id='customers']` | The table with the ID `customers`. |
+| `//td[contains(., 'Helen')]` | A data cell whose text contains **Helen**. |
+| `following-sibling::td[1]` | The first data cell after the current cell in the same row. |
+
+XPath positions start at **1**. Playwright's `nth()` starts at **0**. For the second data cell in a row, compare the relative XPath `./td[2]` with `row.locator('td').nth(1)`.
 
 ### 16. Reuse a Wingify login
 
@@ -360,7 +402,7 @@ If you see `Promise { <pending> }` in the console, add `await` before reading th
 
 #### Find a row across pages
 
-![The test clicks Next on page 1 and finds Luca Greco's row on page 2, where the country is Italy.](docs/images/table-pagination.webp)
+![Filter each page for Luca Greco, read Italy from the matching row, or stop if Next is disabled and no match was found.](docs/images/table-pagination.webp)
 
 [Lesson 25](tests/10_Webtables/25_WT_Pagination.spec.ts) looks for **Luca Greco** on the current page. If the row is missing, the test clicks **Next** and searches again. If **Next** is disabled, the test stops with a `Row not found!` error.
 
@@ -392,7 +434,7 @@ test('check the country for Helen Bennett', async ({ page }) => {
 
 ### Chapter 11. Select dropdown options
 
-![A native dropdown highlights Option 2. Custom controls show Pytest and JUnit as selected tags and a search for del that returns Delhi.](docs/images/dropdown-controls.webp)
+![Use selectOption for a native select. For custom controls, click JavaScript, choose Pytest and JUnit, or search for Delhi.](docs/images/dropdown-controls.webp)
 
 Check the element in the Inspector first. For a native HTML `<select>`, use `selectOption()`. For a custom menu, open the control and click a visible option.
 
@@ -412,7 +454,7 @@ npx playwright test tests/11_Web_Select_DropDown/ --workers=1
 
 ### Chapter 12. Work with frames and windows
 
-![A vehicle form sits inside #frame-one. In the nested example, #pact1 contains #pact2, which contains #pact3 and the Playwright field.](docs/images/nested-frames.webp)
+![Choose the visible #pact1 frame, follow #pact2 and #pact3, then fill the #glaf field with Playwright.](docs/images/nested-frames.webp)
 
 An iframe embeds another document in the current page. Start with `page.frameLocator()` and look up fields inside that frame.
 
@@ -436,7 +478,7 @@ console.log(await hiddenFrame.locator('h3').textContent()); // Dare for you
 
 #### Open a popup and return to the parent
 
-![Click Here on the parent page opens a popup with the heading New Window.](docs/images/popup-window.webp)
+![Listen for a popup before clicking the link, verify New Window, close the child, then check the parent heading.](docs/images/popup-window.webp)
 
 [Lesson 32](tests/12_iframe_Windows/32_Windows.spec.ts) starts listening for the popup **before** clicking the link. This catches the new page even if it opens immediately. The original `page` stays available after the popup closes.
 
@@ -455,7 +497,7 @@ npx playwright test tests/12_iframe_Windows/ --workers=1
 
 ### Chapter 13. Handle JavaScript dialogs
 
-![An alert offers OK, a confirmation offers Cancel and OK, and a prompt also has a text field filled with Pramod.](docs/images/javascript-dialogs.webp)
+![A dialog handler accepts an alert, dismisses a confirmation, or sends Pramod to a prompt. Check the result after the dialog closes.](docs/images/javascript-dialogs.webp)
 
 Register `page.once('dialog', ...)` before the click. The handler runs for the next dialog and must accept or dismiss it so the click can finish.
 
@@ -471,9 +513,64 @@ Try the other branch in lesson 34. Switch the handler to `await dialog.dismiss()
 npx playwright test tests/13_JS_Alerts/
 ```
 
+## Practice with SVG and Shadow DOM
+
+### Chapter 14. Test SVG controls and maps
+
+![Find a circle by ID, the Q3 bar by label, and the four-star option by its radio role and accessible name.](docs/images/svg-controls.webp)
+
+An inline SVG is part of the page. You can click the whole graphic, a shape inside it, or a control with an accessible name.
+
+| Lesson | What to try |
+|---|---|
+| [36. Search icon](tests/14_SVG/36_SVG_Basic.spec.ts) | Enter `macmini` on Flipkart, click the first `svg`, and read the product titles in the terminal. This locator depends on the order of the icons. |
+| [37. Blue circle](tests/14_SVG/37_SVG_Advance.spec.ts) | Click `#circle-blue` and check that `#shapes-output` contains `Blue circle`. |
+| [38. Chart and rating](tests/14_SVG/38_SVG_Advance.spec.ts) | Select the third bar with `getByLabel(/Q3 bar/)`, then choose the radio button named **4 stars**. |
+
+#### Select a state by its SVG path
+
+![Optional chaining skips a path with no class. The two examples look for INTR anywhere in the class or UP at the end.](docs/images/svg-map-paths.webp)
+
+[Lesson 39](tests/14_SVG/39_SVG_Map_Advance.spec.ts) loops through the `<path>` elements in the India map under `#admin1_map_inner`. The note calls the class string `cls`. The test calls it `classOfState`. Look for `sm_state sm_state_INTR` in the terminal. The loop clicks that path because its class contains `INTR`.
+
+```ts
+const classOfState = await state.getAttribute('class');
+if (classOfState?.includes('INTR')) {
+  await state.click();
+}
+```
+
+**Why the question mark?** If a path has no `class` attribute, `getAttribute('class')` returns `null`. Optional chaining (`?.`) skips the call to `includes()` and returns `undefined`, so the `if` block skips the click. When the class is a string, `includes()` checks for an exact, case-sensitive substring.
+
+[Lesson 40](tests/14_SVG/40_SVG_Optimized_Map_Advance.spec.ts) searches all paths on the page. Compare `includes('INTR')` with `endsWith('UP')`. The second condition matches `sm_state sm_state_INUP` but would skip `sm_state sm_state_INUP active` because `UP` is no longer at the end.
+
+```bash
+npx playwright test tests/14_SVG/ --workers=1
+```
+
+### Chapter 15. Work with the Shadow DOM
+
+![Playwright locators reach controls inside open shadow roots. Scope the search to the cart, click Increment twice and check for 5.](docs/images/shadow-dom.webp)
+
+[Lesson 41](tests/15_Shadowm_DOM/41_Shadow_DOM.spec.ts) submits an account form, checks that the status contains the email address, increments a cart counter twice, and submits a second form inside `nested-host`.
+
+Playwright’s role and test ID locators can find controls inside open shadow roots. Start with the cart’s test ID so that both clicks and the assertion target the same component, even if another counter has an **Increment** button.
+
+```ts
+const cart = page.getByTestId('counter-cart');
+const increment = cart.getByRole('button', { name: 'Increment' });
+await increment.click();
+await increment.click();
+await expect(cart.getByTestId('counter-value')).toHaveText('5');
+```
+
+```bash
+npx playwright test tests/15_Shadowm_DOM/41_Shadow_DOM.spec.ts
+```
+
 ## Create a Test with Codex
 
-![The Codex command create-pw "Cart login" creates tests/cart-login.spec.ts when no destination or active test file is available.](docs/images/codex-test-shortcut.webp)
+![Codex uses a specified file first, then an active test file. Otherwise the title Cart login becomes tests/cart-login.spec.ts.](docs/images/codex-test-shortcut.webp)
 
 The project instructions in [AGENTS.md](AGENTS.md) define two chat shortcuts. Enter either command in Codex with your desired test title.
 
@@ -494,11 +591,11 @@ test('Cart login', async ({ page }) => {
 
 Codex uses the file you specify or the active test file if one is open. Otherwise, it derives the filename from the title and creates `tests/cart-login.spec.ts`. Existing tests stay in place. If you omit the title, the default is `Verify the page loaded`.
 
-To illustrate another lesson in the same style, start with the [Codex image prompts](docs/images/prompts.md).
+To make a matching handwritten note, use the [shared prompt and lesson examples](docs/images/prompts.md).
 
 ## Test Runner vs Library Mode
 
-| | `@playwright/test` (01, 04–07, 09–35) | `playwright` library (02, 03, 08 and the lesson 16 setup script) |
+| | `@playwright/test` (01, 04–07, 09–41) | `playwright` library (02, 03, 08 and the lesson 16 setup script) |
 |---|---|---|
 | File naming | `*.spec.ts` | any `.ts` |
 | Browser / context / page | created for you (fixtures) | you create and close them |
